@@ -302,6 +302,20 @@ DuckDB-stats is part of the **statcpp family**:
 
 ## Tested Environments
 
+**Required DuckDB version**: exactly v1.5.6. `DUCKDB_VERSION` in
+`cmake/DuckDB_C_CPP.cmake` pins the version that the build downloads, and an
+extension built with the C++ extension API loads only into the DuckDB version
+it was built against.
+
+DuckDB versions tested on macOS (2026-12-11):
+
+- **DuckDB v1.5.6 built from source** (the release tarball the build
+  downloaded): linked into the Google Test suite (486 tests) and `a.out`
+  (266 tests)
+- **Official duckdb CLI v1.5.6** (`v1.5.6 (Variegata) 069cc9f9b5`): loading
+  the extension with `LOAD` and running the sample queries and the
+  documentation examples
+
 - macOS (Apple Silicon) + Apple Clang 21.0.0, DuckDB v1.5.6 built from source
 - The extension also loads into the official duckdb CLI v1.5.6 release for macOS
 - Ubuntu 24.04 (arm64, Parallels VM and Docker) + GCC 13.2 / 13.3, DuckDB v1.5.6 built from source; the extension loads into the official

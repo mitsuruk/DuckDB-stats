@@ -301,6 +301,17 @@ DuckDB-stats は **statcpp ファミリー** の一部です。用途に応じ�
 
 ## 動作確認環境
 
+**必要な DuckDB バージョン**: v1.5.6 のみ。ビルドがダウンロードするバージョンは
+`cmake/DuckDB_C_CPP.cmake` の `DUCKDB_VERSION` で固定しています。C++ 拡張 API で作った拡張は、
+ビルドに使った DuckDB と同じバージョンにだけロードできます。
+
+macOS でテストした DuckDB のバージョン（2026-12-11）:
+
+- **ソースからビルドした DuckDB v1.5.6**（ビルドがダウンロードしたリリース tarball）:
+  Google Test（486 テスト）と `a.out`（266 テスト）にリンク
+- **公式配布の duckdb CLI v1.5.6**（`v1.5.6 (Variegata) 069cc9f9b5`）: `LOAD` で拡張を読み込み、
+  サンプルクエリとドキュメントの例を実行
+
 - macOS (Apple Silicon) + Apple Clang 21.0.0、ソースからビルドした DuckDB v1.5.6
 - 公式配布の duckdb CLI v1.5.6（macOS）へのロードも確認済み
 - Ubuntu 24.04 (arm64、Parallels の VM と Docker) + GCC 13.2 / 13.3、ソースからビルドした DuckDB v1.5.6。公式配布の duckdb CLI v1.5.6（Linux）へのロードも確認済み
