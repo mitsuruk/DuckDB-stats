@@ -281,17 +281,20 @@ ORDER BY timestamp;
 
 ### stat_label_encode
 
-値を**ラベルエンコーディング**する。ユニーク値をソートし、0 から順に整数を割り当てる。
+値を**ラベルエンコーディング**する。異なる値に、最初に現れた順(ウィンドウの `ORDER BY` の順)に
+0 から整数を割り当てる。
+引数は `DOUBLE` のため、文字列の列を渡すとバインドエラーになる。文字列のカテゴリは先に数値に置き換えるか、
+`dense_rank()` で番号を付ける([DuckDB 組み込み関数と DuckDB-stats の比較](../builtin_comparison-ja.md)を参照)。
 
 **構文**: `stat_label_encode(column)`
 
 ```sql
--- カテゴリ値を数値化
-SELECT id, color,
-       stat_label_encode(color) OVER (ORDER BY id) AS encoded
+-- カテゴリのコードに番号を振る
+SELECT id, region_code,
+       stat_label_encode(region_code) OVER (ORDER BY id) AS encoded
 FROM products
 ORDER BY id;
--- color=blue → 0, green → 1, red → 2（ソート順）
+-- region_code = 30, 10, 20, 30 → 0, 1, 2, 0(最初に現れた順)
 ```
 
 ---

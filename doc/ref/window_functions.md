@@ -287,17 +287,21 @@ ORDER BY timestamp;
 
 ### stat_label_encode
 
-Performs **label encoding** on values. Sorts unique values and assigns integers starting from 0.
+Performs **label encoding** on values. Assigns integers starting from 0 to the
+distinct values in order of first appearance (in the window's `ORDER BY` order).
+The argument is `DOUBLE`, so a text column is a binder error: encode text
+categories as numbers first, or number them with `dense_rank()` (see
+[DuckDB Built-in Functions vs DuckDB-stats](../builtin_comparison.md)).
 
 **Syntax**: `stat_label_encode(column)`
 
 ```sql
--- Convert categorical values to numeric
-SELECT id, color,
-       stat_label_encode(color) OVER (ORDER BY id) AS encoded
+-- Number the distinct category codes
+SELECT id, region_code,
+       stat_label_encode(region_code) OVER (ORDER BY id) AS encoded
 FROM products
 ORDER BY id;
--- color=blue → 0, green → 1, red → 2 (sorted order)
+-- region_code = 30, 10, 20, 30 → 0, 1, 2, 0 (order of first appearance)
 ```
 
 ---
