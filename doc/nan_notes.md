@@ -172,15 +172,18 @@ calling statcpp, but a NaN row is not `NULL`, so it reaches statcpp.
 ### Inf in rolling windows
 
 As in the aggregates, a window whose value is Inf (or NaN) is returned as
-`NULL`. `stat_rolling_mean` and `stat_rolling_sum` keep a running sum, so after
-an Inf every window is `NULL`, as with R's `zoo::rollmean()`. `stat_moving_avg`
-sums each window separately, as R's `stats::filter()` does, so only the windows
-that contain the Inf are affected:
+`NULL`. An Inf affects only the windows that contain it: `stat_rolling_mean`,
+`stat_rolling_sum` and `stat_moving_avg` all compute each window separately,
+as R's `zoo::rollapply(v, k, function(w) sum(w))` and `stats::filter()` do.
+A window holding both `+Inf` and `-Inf` is NaN, and also `NULL`:
 
-| `v` | 1 | `'inf'::DOUBLE` | 2 | 3 |
-| --- | --- | --- | --- | --- |
-| `stat_rolling_mean(v, 2)` | `NULL` | `NULL` | `NULL` | `NULL` |
-| `stat_moving_avg(v, 2)` | `NULL` | `NULL` | `NULL` | 2.5 |
+| `v` | 1 | `'inf'::DOUBLE` | `'-inf'::DOUBLE` | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| `stat_rolling_mean(v, 2)` | `NULL` | `NULL` | `NULL` | `NULL` | 3.5 |
+| `stat_moving_avg(v, 2)` | `NULL` | `NULL` | `NULL` | `NULL` | 3.5 |
+
+Before statcpp 0.8.0, `stat_rolling_mean` and `stat_rolling_sum` differenced a
+running sum, so every window after an Inf was `NULL`.
 
 ---
 

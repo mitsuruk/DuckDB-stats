@@ -12,9 +12,9 @@ A loadable extension that adds **259 statistical functions** to DuckDB.
 
 ## Overview
 
-DuckDB-stats is a DuckDB loadable extension that provides 259 statistical functions callable directly from SQL. It is the DuckDB port of [sqlite3-stats](https://github.com/mitsuruk/sqlite3-stats), the SQLite3 extension, and keeps its function names, arguments and results. Like sqlite3-stats it is built on [statcpp](https://github.com/mitsuruk/statcpp) (a C++17 header-only statistics library with 386 functions).
+DuckDB-stats is a DuckDB loadable extension that provides 259 statistical functions callable directly from SQL. It is the DuckDB port of [sqlite3-stats](https://github.com/mitsuruk/sqlite3-stats), the SQLite3 extension, and keeps its function names, arguments and results. Like sqlite3-stats it is built on [statcpp](https://github.com/mitsuruk/statcpp) (a C++17 header-only statistics library with 390 functions).
 
-All 259 functions are verified by 266 integration tests and 451 Google Test automated tests.
+All 259 functions are verified by 266 integration tests and 464 Google Test automated tests.
 
 ### Key Features
 
@@ -293,12 +293,12 @@ DuckDB-stats is part of the **statcpp family**:
 
 | Use Case | Repository | Description |
 | --- | --- | --- |
-| C++ library | [statcpp](https://github.com/mitsuruk/statcpp) | C++17 header-only statistics library (386 functions) |
+| C++ library | [statcpp](https://github.com/mitsuruk/statcpp) | C++17 header-only statistics library (390 functions) |
 | UNIX CLI | [statcppCLI](https://github.com/mitsuruk/statcppCLI) | Command-line tool for UNIX pipelines |
 | SQL (SQLite3) | [sqlite3-stats](https://github.com/mitsuruk/sqlite3-stats) | SQLite3 loadable extension (258 functions) |
 | SQL (DuckDB) | **DuckDB-stats** (this repository) | DuckDB loadable extension (259 functions) |
 
-**Compatible statcpp version**: v0.5.1
+**Compatible statcpp version**: v0.8.0
 
 ## Tested Environments
 
@@ -325,7 +325,7 @@ This project is released under the MIT License.
 
 This project was developed with the help of the following tools and AI assistants:
 
-- **[statcpp](https://github.com/mitsuruk/statcpp)** — C++17 header-only statistics library (386 functions)
+- **[statcpp](https://github.com/mitsuruk/statcpp)** — C++17 header-only statistics library (390 functions)
 - **Claude Code for VS Code** — Suggested corrections to the English grammar and wording in the documentation, the code comments, and the English names of variables, and created the data for the SQL tests.
 
 ---

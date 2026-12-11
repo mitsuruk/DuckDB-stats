@@ -11,7 +11,7 @@ DuckDB-stats の変更履歴を記録する。
 - **sqlite3-stats の DuckDB への初回移植。** DuckDB の C++ 拡張 API で作るロード可能拡張
   (`ext_funcs.duckdb_extension`、DuckDB v1.5.6)として提供する。
   sqlite3-stats の全 258 関数を備える。統計処理のコードはそのまま引き継ぎ、
-  R の既定の欠損値処理に従う statcpp v0.5.1 に処理を委ねる。
+  R の既定の欠損値処理に従う statcpp v0.8.0 に処理を委ねる。
 - ウィンドウ関数は DuckDB のカスタムウィンドウコールバックで実装した。結果はパーティションごとに 1 度計算し、
   行ごとに返す。`OVER (ORDER BY ...)` で呼び出し、`PARTITION BY` にも対応する。
 - **`NULL` の SQL の慣例**(sqlite3-stats と同じ):
@@ -24,7 +24,7 @@ DuckDB-stats の変更履歴を記録する。
   記述統計と相関は `NULL` を返し、検定とモデルは NaN の行を除いて計算し、分位点や順序に基づく関数は
   "data contains NaN" のエラーになる。
 - `doc/nan_notes.md` / `doc/nan_notes-ja.md`: `NULL`、NaN、Inf の扱いを関数の種類ごとにまとめた。
-- Google Test スイート(451 件)と結合テストランナー `a.out`(デモ 266 件)。スイートには sqlite3-stats のテスト、
+- Google Test スイート(464 件)と結合テストランナー `a.out`(デモ 266 件)。スイートには sqlite3-stats のテスト、
   ローリング統計量・`stat_moving_avg`・`stat_lag` の値のテスト、上記の `NULL`・NaN・Inf の規則のテストを含む。
 - Linux では、DuckDB 自身の Linux 用拡張と同じく、DuckDB を拡張に静的リンクする。
   Linux の公式 duckdb CLI はシンボルを公開しないため。Ubuntu 24.04 の公式 CLI v1.5.6 にロードできる。
@@ -52,8 +52,7 @@ DuckDB-stats の変更履歴を記録する。
 - **`stat_rolling_min` / `stat_rolling_max`** は、`NULL` が窓の先頭にない限り無視していた。
   他のローリング統計量と同じく、そのような窓は `NULL` を返すようにした。
 - **`stat_moving_avg`**: `NULL` が 1 つあると、それ以降の全行が `NULL` になっていた。同じ末尾揃えの窓を使い、
-  `stat_rolling_mean` と同じ値を返すようにした。異なるのは Inf の後だけで、`stat_moving_avg` は
-  R の `stats::filter()` と同じく窓ごとに合計するため、影響は Inf を含む窓だけに限られる。
+  `stat_rolling_mean` と同じ値を返すようにした。Inf を含む窓でも同じ値になる(statcpp 0.8.0 から。下記)。
 - **`stat_fillna_median`** は、データ数が偶数のとき中央の 2 値の小さい方で埋めていた(45 ではなく 40)。
   中央値で埋めるようにした。
 - **`stat_lag`** は各行自身の値を返し、末尾の *k* 行を `NULL` にしていた。SQL の `lag()` と同じく
@@ -81,3 +80,38 @@ DuckDB-stats の変更履歴を記録する。
   `stat_geometric_quantile()`、`stat_nbinom_quantile()` は、statcpp の符号なしの結果を
   そのまま符号付き 64 ビット整数に変換していたため、9223372036854775807 を超える結果が
   負の値になっていた(`stat_n_moe_mean(1.0, 1.767e9, 0.95)` など)。SQL のエラーにした。
+- **statcpp v0.8.0** で、statcpp 0.6.0、0.7.0、0.8.0 の統計的な修正を取り込んだ。
+  本拡張のソースの変更は不要だった。ほとんどの結果は末尾の桁が変わるだけである。
+  次の引数では結果が変わる(R が値を定義するものは R と照合した)。
+  - **新たな SQL エラー。** `Inf` や `-Inf` を含むデータに対する `stat_shapiro_wilk()` と `stat_ks_test()`。
+    以前はこのようなデータを正規分布と判定していた(W = 1, p = 1 と D = 0, p = 1)。
+    平均や形状が 2^53 程度以上のときの平均付近での `stat_poisson_cdf()`、`stat_poisson_quantile()`、
+    ガンマ分布・カイ二乗分布の CDF と分位点。以前は `NULL` や検査されていない値を返していた
+    (`stat_poisson_quantile(0.5, 1e17)`)。
+  - **`stat_rolling_mean()` / `stat_rolling_sum()`**: `stat_moving_avg()` と同じく、
+    `NULL` になるのは `Inf` を含む窓だけになった。以前はそれより後の窓がすべて `NULL` だった。
+  - **`stat_bin_freq()`**: DuckDB の `ntile()` と同じく、ビンの件数の差が高々 1 になった
+    (10 個を 3 ビン: 4 3 3、以前は 4 4 2。9 個を 4 ビン: 3 2 2 2、以前は 3 3 3 0)。
+  - **`stat_percentile()` / `stat_quartile()`**: `Inf` の隣の順序統計量ちょうどの位置では、その値を返す
+    (`{1, 2, Inf}` の中央値は 2、以前は `NULL`)。
+  - **`stat_kendall_tau()`**: 等しい無限大の 2 値を同順位として数える
+    (`x = {1, 2, 3, Inf, Inf}`、`y = 1..5` で 0.8 ではなく 0.9487)。
+  - **`stat_weighted_mean()`**: 重みが 0 の項は、値が無限大でも除く
+    (`{Inf, 1, 2}`、重み `{0, 1, 1}` で 1.5、以前は `NULL`)。
+  - **`stat_levene()`**: どの群にも群内のばらつきがないとき F は無限大になり、
+    `"statistic": null`、`"p_value": 0` を返す(以前は F = 0, p = 1)。
+  - **`stat_minkowski_dist()`**: `p = 'inf'::DOUBLE` でチェビシェフ距離を返す。以前はどの入力でも 1 を返していた。
+  - **`stat_wilcoxon()`**: 統計量が帰無仮説の平均ちょうどのとき p = 1
+    (`val` 1-10 と 5.5 の比較で、以前は 0.959)。
+  - **`stat_ks_test()`**: n > 100 では Dallal and Wilkinson の指定どおり
+    D を (n / 100)^0.49 倍して p 値を求める。
+    以前は大標本の p 値が小さすぎた。
+  - **分位点**: `stat_t_quantile()` は裾でも相対精度を保つ
+    (`stat_t_quantile(1e-12, 10)` は -40.532、以前は -26.33)。
+    `stat_nbinom_quantile(0.001, 10, 10 / (10 + 1e7))` は 2960517(以前は 1227822)。
+    `stat_geometric_quantile(0.5, 5e-20)` は 0 を返さず INT64_MAX のエラーになる。
+
+  結合テストのデモ 266 件は、乱数を使う関数、上記の `stat_wilcoxon()` と `stat_bin_freq()`、
+  相対差 3e-9 以下の差(23 行)を除いて同じ出力になる。Google Test は 464 件。
+  既存のテスト 2 件を更新し(`Inf` の後のローリング窓、`stat_geometric_quantile()` で確かめる INT64_MAX のエラー)、
+  上記の変更を確かめる 10 件を追加した。

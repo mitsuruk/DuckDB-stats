@@ -140,12 +140,11 @@ ORDER BY date;
 ### stat_moving_avg
 
 Computes the **simple moving average** (SMA). Equivalent to
-`stat_rolling_mean`, including for windows that contain `NULL`.
+`stat_rolling_mean`, including for windows that contain `NULL` or `Inf`.
 
-The two differ only after an `Inf` value. `stat_moving_avg` sums each window
-separately, as R's `stats::filter()` does. `stat_rolling_mean` keeps a running
-sum, as R's `zoo::rollmean()` does, so every window after an `Inf` returns
-`NULL`.
+Before statcpp 0.8.0 the two differed after an `Inf` value: `stat_rolling_mean`
+differenced a running sum, so every window after an `Inf` returned `NULL`. Both
+now sum each window separately, as R's `stats::filter()` does.
 
 **Syntax**: `stat_moving_avg(column, window_size)`
 
@@ -332,6 +331,12 @@ Performs **equal-frequency binning** (quantile binning). Divides into n bins so 
 | Parameter | Description |
 |---|---|
 | `n_bins` | Number of bins (integer) |
+
+The value of rank *i* (0-based, ties in input order) goes to bin
+floor(*i* × `n_bins` / *n*), so bin sizes differ by at most one: 10 values in
+3 bins give sizes 4 3 3, as DuckDB's `ntile(3) - 1` does, and 9 values in
+4 bins give 3 2 2 2. Before statcpp 0.8.0 the whole shortfall fell on the last
+bins (4 4 2 and 3 3 3 0).
 
 ```sql
 -- Binning based on quartiles

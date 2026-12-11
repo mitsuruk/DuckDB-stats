@@ -150,14 +150,18 @@ statcpp を呼ぶが、NaN の行は `NULL` ではないため statcpp に届く
 ### ローリング窓の Inf
 
 集約関数と同じく、値が Inf(または NaN)になる窓は `NULL` を返す。
-`stat_rolling_mean` と `stat_rolling_sum` は累積和を使うため、
-R の `zoo::rollmean()` と同じく Inf 以降の窓はすべて `NULL` になる。
-`stat_moving_avg` は R の `stats::filter()` と同じく窓ごとに合計するため、影響は Inf を含む窓だけに限られる:
+Inf の影響を受けるのは Inf を含む窓だけである。
+`stat_rolling_mean`、`stat_rolling_sum`、`stat_moving_avg` はいずれも
+R の `zoo::rollapply(v, k, function(w) sum(w))` や `stats::filter()` と同じく窓ごとに計算する。
+窓に `+Inf` と `-Inf` が両方あれば NaN となり、これも `NULL` を返す:
 
-| `v` | 1 | `'inf'::DOUBLE` | 2 | 3 |
-| --- | --- | --- | --- | --- |
-| `stat_rolling_mean(v, 2)` | `NULL` | `NULL` | `NULL` | `NULL` |
-| `stat_moving_avg(v, 2)` | `NULL` | `NULL` | `NULL` | 2.5 |
+| `v` | 1 | `'inf'::DOUBLE` | `'-inf'::DOUBLE` | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| `stat_rolling_mean(v, 2)` | `NULL` | `NULL` | `NULL` | `NULL` | 3.5 |
+| `stat_moving_avg(v, 2)` | `NULL` | `NULL` | `NULL` | `NULL` | 3.5 |
+
+statcpp 0.8.0 より前の `stat_rolling_mean` と `stat_rolling_sum` は累積和の差を使っていたため、
+Inf より後の窓がすべて `NULL` になっていた。
 
 ---
 

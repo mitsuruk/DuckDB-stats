@@ -11,7 +11,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **Initial port of sqlite3-stats to DuckDB** as a loadable extension built with DuckDB's
   C++ extension API (`ext_funcs.duckdb_extension`, DuckDB v1.5.6).
   All 258 functions of sqlite3-stats are provided; the statistical code is carried over
-  unchanged and delegates to statcpp v0.5.1, which follows R's default handling of
+  unchanged and delegates to statcpp v0.8.0, which follows R's default handling of
   missing values.
 - The window functions are implemented with DuckDB's custom window callbacks: the result is
   computed once per partition and returned per row. They are called with
@@ -29,7 +29,7 @@ This project follows [Semantic Versioning](https://semver.org/).
   "data contains NaN".
 - `doc/nan_notes.md` / `doc/nan_notes-ja.md`: how `NULL`, NaN and Inf are handled, by kind
   of function.
-- Google Test suite (451 tests) and the integration runner `a.out` (266 demos). The suite
+- Google Test suite (464 tests) and the integration runner `a.out` (266 demos). The suite
   includes the tests of sqlite3-stats, value tests for the rolling family, `stat_moving_avg`
   and `stat_lag`, and tests for the `NULL`, NaN and Inf rules above.
 - On Linux, DuckDB is linked statically into the extension, as DuckDB's own Linux extensions are,
@@ -62,9 +62,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **`stat_rolling_min` / `stat_rolling_max`** ignored a `NULL` unless it was the first value of
   the window. They now return `NULL` for such a window, like the rest of the family.
 - **`stat_moving_avg`**: one `NULL` made every later row `NULL`. It now uses the same trailing
-  window and equals `stat_rolling_mean`, except after an Inf: `stat_moving_avg` sums each
-  window separately (as R's `stats::filter()`), so only the windows containing the Inf are
-  affected.
+  window and equals `stat_rolling_mean`, also for windows that contain an Inf (since
+  statcpp 0.8.0; see below).
 - **`stat_fillna_median`** filled with the lower of the two middle values (40 instead of 45 for
   an even count); it now fills with the median.
 - **`stat_lag`** returned each row's own value and `NULL`ed the last *k* rows. It now returns the
@@ -98,3 +97,48 @@ This project follows [Semantic Versioning](https://semver.org/).
   64-bit integer, so a result above 9223372036854775807 came back negative
   (for example `stat_n_moe_mean(1.0, 1.767e9, 0.95)`). Such a result now raises
   an SQL error.
+- **statcpp v0.8.0** takes in the statistical corrections of statcpp 0.6.0,
+  0.7.0 and 0.8.0. No source change was needed in this extension. Most results
+  differ only in the last digits; the following change for the arguments shown
+  (checked against R where R defines the value):
+  - **New SQL errors.** `stat_shapiro_wilk()` and `stat_ks_test()` on data
+    containing `Inf` or `-Inf`; they used to report such data as normal
+    (W = 1, p = 1 and D = 0, p = 1). `stat_poisson_cdf()`,
+    `stat_poisson_quantile()` and the gamma and chi-square CDF and quantile
+    for a mean or shape of about 2^53 or more, near the mean; they used to
+    return `NULL` or an unchecked value (`stat_poisson_quantile(0.5, 1e17)`).
+  - **`stat_rolling_mean()` / `stat_rolling_sum()`**: only the windows
+    containing an `Inf` are `NULL`, as for `stat_moving_avg()`. Every later
+    window used to be `NULL`.
+  - **`stat_bin_freq()`**: bin sizes differ by at most one, as DuckDB's
+    `ntile()` gives (10 values in 3 bins: 4 3 3, formerly 4 4 2; 9 values in
+    4 bins: 3 2 2 2, formerly 3 3 3 0).
+  - **`stat_percentile()` / `stat_quartile()`**: a position exactly on an order
+    statistic next to an `Inf` returns that value (`{1, 2, Inf}`: median 2,
+    formerly `NULL`).
+  - **`stat_kendall_tau()`**: two equal infinite values count as a tie (0.9487
+    instead of 0.8 for `x = {1, 2, 3, Inf, Inf}`, `y = 1..5`).
+  - **`stat_weighted_mean()`**: a term with zero weight is left out, even when
+    its value is infinite (`{Inf, 1, 2}` with weights `{0, 1, 1}`: 1.5,
+    formerly `NULL`).
+  - **`stat_levene()`**: without spread within any group, F is infinite and
+    the result is `"statistic": null`, `"p_value": 0` (formerly F = 0, p = 1).
+  - **`stat_minkowski_dist()`**: `p = 'inf'::DOUBLE` gives the Chebyshev
+    distance. It used to return 1 for any input.
+  - **`stat_wilcoxon()`**: a statistic exactly at its null mean gives p = 1
+    (`val` 1-10 against 5.5: formerly 0.959).
+  - **`stat_ks_test()`**: for n > 100 the p-value scales D by (n / 100)^0.49,
+    as Dallal and Wilkinson prescribe; the p-values of large samples used to be
+    too small.
+  - **Quantiles**: `stat_t_quantile()` keeps its relative accuracy in the tails
+    (`stat_t_quantile(1e-12, 10)`: -40.532, formerly -26.33);
+    `stat_nbinom_quantile(0.001, 10, 10 / (10 + 1e7))` gives 2960517 (formerly
+    1227822); `stat_geometric_quantile(0.5, 5e-20)` raises the INT64_MAX error
+    instead of returning 0.
+
+  The 266 integration demos produce the same output apart from the functions
+  that draw random numbers, `stat_wilcoxon()` and `stat_bin_freq()` above, and
+  relative differences of 3e-9 or less (23 lines). Google Test: 464 cases. Two
+  existing tests were updated (the rolling window after an `Inf`, and the
+  INT64_MAX error now checked with `stat_geometric_quantile()`), and ten new
+  ones cover the changes above.

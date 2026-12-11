@@ -4,9 +4,9 @@ A loadable extension that adds **259 statistical functions** to DuckDB.
 
 ## Overview
 
-DuckDB-stats is a DuckDB loadable extension that provides 259 statistical functions callable directly from SQL. It is the DuckDB port of sqlite3-stats and keeps its function names, arguments and results. Built on [statcpp](https://github.com/mitsuruk/statcpp) (a C++17 header-only statistics library with 386 functions), this extension exposes a curated subset of statistical capabilities as native SQL functions.
+DuckDB-stats is a DuckDB loadable extension that provides 259 statistical functions callable directly from SQL. It is the DuckDB port of sqlite3-stats and keeps its function names, arguments and results. Built on [statcpp](https://github.com/mitsuruk/statcpp) (a C++17 header-only statistics library with 390 functions), this extension exposes a curated subset of statistical capabilities as native SQL functions.
 
-All 259 functions are verified by 266 integration tests and 451 Google Test automated tests.
+All 259 functions are verified by 266 integration tests and 464 Google Test automated tests.
 
 ### Key Features
 

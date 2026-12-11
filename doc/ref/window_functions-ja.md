@@ -135,9 +135,10 @@ ORDER BY date;
 
 ### stat_moving_avg
 
-**単純移動平均** (SMA) を計算する。`NULL` を含む窓も含めて `stat_rolling_mean` と同等。
-異なるのは `Inf` の後だけで、`stat_moving_avg` は R の `stats::filter()` と同じく窓ごとに合計するのに対し、
-`stat_rolling_mean` は R の `zoo::rollmean()` と同じく累積和を使うため、`Inf` 以降の窓はすべて `NULL` を返す。
+**単純移動平均** (SMA) を計算する。`NULL` や `Inf` を含む窓も含めて `stat_rolling_mean` と同等。
+statcpp 0.8.0 より前は `Inf` の後だけ異なり、
+`stat_rolling_mean` は累積和の差を使うため `Inf` 以降の窓がすべて `NULL` を返していた。
+現在はどちらも R の `stats::filter()` と同じく窓ごとに合計する。
 
 **構文**: `stat_moving_avg(column, window_size)`
 
@@ -324,6 +325,10 @@ ORDER BY name;
 | パラメータ | 説明 |
 |---|---|
 | `n_bins` | ビン数（整数） |
+
+順位 *i*(0 始まり, 同値は入力順)の値をビン floor(*i* × `n_bins` / *n*) に入れるため、ビンの件数の差は高々 1 になる。
+10 個を 3 ビンに分けると件数は DuckDB の `ntile(3) - 1` と同じ 4 3 3、9 個を 4 ビンに分けると 3 2 2 2 になる。
+statcpp 0.8.0 より前は不足分がすべて末尾のビンに寄っていた(4 4 2 と 3 3 3 0)。
 
 ```sql
 -- 4分位に基づくビニング

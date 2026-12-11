@@ -12,9 +12,9 @@ DuckDB に **259 個の統計関数** を追加するロード可能な拡張機
 
 ## 概要
 
-DuckDB-stats は、SQL から直接呼び出せる 259 個の統計関数を提供する DuckDB のロード可能な拡張機能です。SQLite3 拡張 [sqlite3-stats](https://github.com/mitsuruk/sqlite3-stats) を DuckDB に移植したもので、関数名・引数・結果を引き継いでいます。sqlite3-stats と同じく [statcpp](https://github.com/mitsuruk/statcpp)（386 個の関数を持つ C++17 ヘッダーオンリー統計ライブラリ）をベースに構築されています。
+DuckDB-stats は、SQL から直接呼び出せる 259 個の統計関数を提供する DuckDB のロード可能な拡張機能です。SQLite3 拡張 [sqlite3-stats](https://github.com/mitsuruk/sqlite3-stats) を DuckDB に移植したもので、関数名・引数・結果を引き継いでいます。sqlite3-stats と同じく [statcpp](https://github.com/mitsuruk/statcpp)（390 個の関数を持つ C++17 ヘッダーオンリー統計ライブラリ）をベースに構築されています。
 
-全 259 関数は 266 件の結合テストおよび 451 件の Google Test 自動テストで検証済みです。
+全 259 関数は 266 件の結合テストおよび 464 件の Google Test 自動テストで検証済みです。
 
 ### 主な特徴
 
@@ -292,12 +292,12 @@ DuckDB-stats は **statcpp ファミリー** の一部です。用途に応じ�
 
 | 用途 | リポジトリ | 説明 |
 | --- | --- | --- |
-| C++ ライブラリ | [statcpp](https://github.com/mitsuruk/statcpp) | C++17 ヘッダーオンリー統計ライブラリ (386 関数) |
+| C++ ライブラリ | [statcpp](https://github.com/mitsuruk/statcpp) | C++17 ヘッダーオンリー統計ライブラリ (390 関数) |
 | UNIX CLI | [statcppCLI](https://github.com/mitsuruk/statcppCLI) | UNIX パイプライン向けコマンドラインツール |
 | SQL (SQLite3) | [sqlite3-stats](https://github.com/mitsuruk/sqlite3-stats) | SQLite3 ロード可能な拡張機能 (258 関数) |
 | SQL (DuckDB) | **DuckDB-stats** (このリポジトリ) | DuckDB ロード可能な拡張機能 (259 関数) |
 
-**対応 statcpp バージョン**: v0.5.1
+**対応 statcpp バージョン**: v0.8.0
 
 ## 動作確認環境
 
@@ -323,7 +323,7 @@ DuckDB-stats は **statcpp ファミリー** の一部です。用途に応じ�
 
 このプロジェクトの開発には以下のツールと AI アシスタントを活用しています:
 
-- **[statcpp](https://github.com/mitsuruk/statcpp)** — C++17 ヘッダーオンリー統計ライブラリ（386 関数）
+- **[statcpp](https://github.com/mitsuruk/statcpp)** — C++17 ヘッダーオンリー統計ライブラリ（390 関数）
 - **Claude Code for VS Code** — ドキュメントの英文法,表現の誤り,コード内のコメント,変数名の英語名の訂正案,SQL テスト用のデータを作成しています
 
 ---
