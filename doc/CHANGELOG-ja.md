@@ -24,7 +24,7 @@ DuckDB-stats の変更履歴を記録する。
   記述統計と相関は `NULL` を返し、検定とモデルは NaN の行を除いて計算し、分位点や順序に基づく関数は
   "data contains NaN" のエラーになる。
 - `doc/nan_notes.md` / `doc/nan_notes-ja.md`: `NULL`、NaN、Inf の扱いを関数の種類ごとにまとめた。
-- Google Test スイート(464 件)と結合テストランナー `a.out`(デモ 266 件)。スイートには sqlite3-stats のテスト、
+- Google Test スイート(486 件)と結合テストランナー `a.out`(デモ 266 件)。スイートには sqlite3-stats のテスト、
   ローリング統計量・`stat_moving_avg`・`stat_lag` の値のテスト、上記の `NULL`・NaN・Inf の規則のテストを含む。
 - Linux では、DuckDB 自身の Linux 用拡張と同じく、DuckDB を拡張に静的リンクする。
   Linux の公式 duckdb CLI はシンボルを公開しないため。Ubuntu 24.04 の公式 CLI v1.5.6 にロードできる。
@@ -80,6 +80,9 @@ DuckDB-stats の変更履歴を記録する。
   `stat_geometric_quantile()`、`stat_nbinom_quantile()` は、statcpp の符号なしの結果を
   そのまま符号付き 64 ビット整数に変換していたため、9223372036854775807 を超える結果が
   負の値になっていた(`stat_n_moe_mean(1.0, 1.767e9, 0.95)` など)。SQL のエラーにした。
+  `stat_poisson_rand()`、`stat_geometric_rand()`、`stat_nbinom_rand()` の乱数も同じである。
+  statcpp は平均を 2^63 未満に制限するが、1 回の乱数が INT64_MAX を超えることがある
+  (`stat_poisson_rand(9.2233720368e18)` の約半数が負の値になっていた)。
 - **statcpp v0.8.0** で、statcpp 0.6.0、0.7.0、0.8.0 の統計的な修正を取り込んだ。
   本拡張のソースの変更は不要だった。ほとんどの結果は末尾の桁が変わるだけである。
   次の引数では結果が変わる(R が値を定義するものは R と照合した)。
@@ -88,16 +91,39 @@ DuckDB-stats の変更履歴を記録する。
     平均や形状が 2^53 程度以上のときの平均付近での `stat_poisson_cdf()`、`stat_poisson_quantile()`、
     ガンマ分布・カイ二乗分布の CDF と分位点。以前は `NULL` や検査されていない値を返していた
     (`stat_poisson_quantile(0.5, 1e17)`)。
+    R の `t.test()` と同じ基準で、丸め誤差の範囲で分散が 0 のデータ:
+    `stat_t_test()` と `stat_t_test_paired()`
+    (`{0.1, 0.1, 0.1}` で t = 1.0e16, p = 0 を返していた)、
+    `stat_population_skewness()`(-1 を返していた)、定数列に対する `stat_pearson_r()` と
+    `stat_permutation_corr()`(0 と p = 0.000999 を返していた)。
+    列の値がすべて同順位のときの `stat_kendall_tau()`(0 を返していた)。
+    平均が 2^63 以上のときの `stat_poisson_rand()`、`stat_geometric_rand()`、`stat_nbinom_rand()`
+    (-1 を返していた)。`r = Inf` の `stat_nbinom_rand()` と n が 2^53 を超える `stat_binomial_rand()`
+    (終了しなかった)。
+  - **NaN のパラメータ(DuckDB のみ)。** NaN は `NULL` と違い、値として statcpp に渡る。
+    分布のパラメータが NaN なら `NULL` を返す(`stat_uniform_cdf(5, 'nan'::DOUBLE, 1)`、以前は 1)。
+    `stat_ci_prop_diff()`、`stat_moe_prop()`、`stat_moe_prop_worst()` の信頼水準が NaN なら
+    SQL のエラーになる(以前は `NULL`)。
+  - **`stat_tukey_hsd()`**: 群が多くてもスチューデント化範囲の分位点が正確になり、区間と判定が
+    R の `TukeyHSD()` と一致する(51 個 × 20 群の例で有意なペアは 49 組、以前は 0 組)。
   - **`stat_rolling_mean()` / `stat_rolling_sum()`**: `stat_moving_avg()` と同じく、
     `NULL` になるのは `Inf` を含む窓だけになった。以前はそれより後の窓がすべて `NULL` だった。
-  - **`stat_bin_freq()`**: DuckDB の `ntile()` と同じく、ビンの件数の差が高々 1 になった
+  - **`stat_bin_freq()`**: ビンの件数の差が高々 1 になった
     (10 個を 3 ビン: 4 3 3、以前は 4 4 2。9 個を 4 ビン: 3 2 2 2、以前は 3 3 3 0)。
+    件数の多いビンは分散して置かれるため、DuckDB の `ntile()` とは必ずしも一致しない
+    (10 個を 4 ビン: 3 2 3 2、`ntile(4)` は 3 3 2 2)。
   - **`stat_percentile()` / `stat_quartile()`**: `Inf` の隣の順序統計量ちょうどの位置では、その値を返す
     (`{1, 2, Inf}` の中央値は 2、以前は `NULL`)。
   - **`stat_kendall_tau()`**: 等しい無限大の 2 値を同順位として数える
     (`x = {1, 2, 3, Inf, Inf}`、`y = 1..5` で 0.8 ではなく 0.9487)。
   - **`stat_weighted_mean()`**: 重みが 0 の項は、値が無限大でも除く
     (`{Inf, 1, 2}`、重み `{0, 1, 1}` で 1.5、以前は `NULL`)。
+  - **`stat_weighted_median()` / `stat_weighted_percentile()`**: 累積重みがちょうど半分になるときは
+    中央の 2 値の平均を返す(`{1, 2, 3, 4}`、重み `{0.3, 0.4, 0.4, 0.3}` で 2.5、以前は 3)。
+    重みが 0 の値は計算に加わらない(`{1, 2, 3}`、重み `{1, 0, 1}`、p = 0.5 で 2、以前は 1.5)。
+  - **`stat_shapiro_wilk()`**: n <= 5 でも R の `shapiro.test()` と一致する
+    (`{1, 2, 3, 4, 12}` で W = 0.7868, p = 0.0630、以前は W = 0.7714, p = 0.0464)。
+  - **`stat_pearson_r()`**: 1e100 程度の値でも 0 にアンダーフローしない。
   - **`stat_levene()`**: どの群にも群内のばらつきがないとき F は無限大になり、
     `"statistic": null`、`"p_value": 0` を返す(以前は F = 0, p = 1)。
   - **`stat_minkowski_dist()`**: `p = 'inf'::DOUBLE` でチェビシェフ距離を返す。以前はどの入力でも 1 を返していた。
@@ -110,8 +136,18 @@ DuckDB-stats の変更履歴を記録する。
     (`stat_t_quantile(1e-12, 10)` は -40.532、以前は -26.33)。
     `stat_nbinom_quantile(0.001, 10, 10 / (10 + 1e7))` は 2960517(以前は 1227822)。
     `stat_geometric_quantile(0.5, 5e-20)` は 0 を返さず INT64_MAX のエラーになる。
+    確率が離散分布の CDF の段差ちょうどのときは、R と同じく CDF(k) >= p となる最小の k を返す
+    (`stat_binomial_quantile(0.5, 7, 0.5)` は 3、以前は 4。`stat_poisson_quantile()` と
+    `stat_geometric_quantile()` も同様)。
+    `stat_beta_quantile()` と `stat_f_quantile()` は裾でも正確になった
+    (`stat_f_quantile(0.99, 1, 0.1)` は 2.699e38、以前は 9.56e14)。
+  - **CDF と正確検定**: `stat_poisson_cdf(0, 50)` は 1.93e-22(以前は 0)。
+    形状が 1e4 程度以上の二項分布・ガンマ分布の CDF が正確になった
+    (`stat_binomial_cdf(5000000, 10000000, 0.5)` は 0.50012614、以前は 0.4726。
+    R は 0.50012616 で、相対差は 3e-8)。
+    `stat_fisher_exact(100, 0, 0, 100)` は p = 2.2e-59(以前は 9.3e-11)。
 
   結合テストのデモ 266 件は、乱数を使う関数、上記の `stat_wilcoxon()` と `stat_bin_freq()`、
-  相対差 3e-9 以下の差(23 行)を除いて同じ出力になる。Google Test は 464 件。
+  相対差 3e-9 以下の差(23 行)を除いて同じ出力になる。Google Test は 486 件。
   既存のテスト 2 件を更新し(`Inf` の後のローリング窓、`stat_geometric_quantile()` で確かめる INT64_MAX のエラー)、
-  上記の変更を確かめる 10 件を追加した。
+  上記の変更を確かめる 30 件と、INT64_MAX を超える乱数を確かめる 2 件を追加した。

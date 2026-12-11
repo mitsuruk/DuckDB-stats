@@ -334,9 +334,11 @@ Performs **equal-frequency binning** (quantile binning). Divides into n bins so 
 
 The value of rank *i* (0-based, ties in input order) goes to bin
 floor(*i* × `n_bins` / *n*), so bin sizes differ by at most one: 10 values in
-3 bins give sizes 4 3 3, as DuckDB's `ntile(3) - 1` does, and 9 values in
-4 bins give 3 2 2 2. Before statcpp 0.8.0 the whole shortfall fell on the last
-bins (4 4 2 and 3 3 3 0).
+3 bins give sizes 4 3 3, and 9 values in 4 bins give 3 2 2 2. Before
+statcpp 0.8.0 the whole shortfall fell on the last bins (4 4 2 and 3 3 3 0).
+The larger bins are spread out rather than put first, so the result is not
+always DuckDB's `ntile(n_bins) - 1`: 10 values in 4 bins give 3 2 3 2, while
+`ntile(4)` gives 3 3 2 2.
 
 ```sql
 -- Binning based on quartiles

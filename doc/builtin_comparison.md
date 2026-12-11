@@ -159,7 +159,7 @@ These examples use `x` = [3, 1, NULL, 4, 1, 5, NULL] ordered by `id`.
 |`stat_fillna_median`|`coalesce(x, median(x::DOUBLE) OVER ())`|Same|—|
 |`stat_fillna_interp`|`fill(x) OVER (ORDER BY id)`|**Different basis.** `stat_fillna_interp` interpolates by row position; `fill` interpolates by the value of the ORDER BY key. With id = 1, 2, 10 and x = 1, NULL, 10, the former gives 5.5 and the latter 2.0. A trailing `NULL` stays `NULL` with `stat_*` but is extrapolated by `fill`|statcpp|
 |`stat_label_encode`|`dense_rank() OVER (ORDER BY x) - 1`|**Different numbering.** `stat_label_encode` numbers values in order of first appearance (3, 1, 4, 5 → 0, 1, 2, 3); `dense_rank` numbers them in sorted order (1, 3, 4, 5 → 0, 1, 2, 3). `NULL` stays `NULL` with `stat_*` but gets the last number with `dense_rank`|statcpp|
-|`stat_bin_freq(x, n)`|`ntile(n) OVER (ORDER BY x)`|**Not equivalent.** `stat_bin_freq` is 0-based and puts equal values in the same bin. `ntile` is 1-based and splits rows by count, so equal values can land in different bins. `ntile` also numbers `NULL` rows|statcpp|
+|`stat_bin_freq(x, n)`|`ntile(n) OVER (ORDER BY x)`|**Not equivalent.** Both split rows by count, so equal values can land in different bins. `stat_bin_freq` is 0-based and spreads the larger bins out (10 values in 4 bins: 3 2 3 2). `ntile` is 1-based and puts the larger bins first (3 3 2 2). `ntile` also numbers `NULL` rows|statcpp|
 |`stat_bin_width(x, n)`|`equi_width_bins(min, max, n, false)` and `histogram`|Partial only. The built-ins generate boundaries and count values, but do not return a bin number per row|—|
 
 #### Frequencies

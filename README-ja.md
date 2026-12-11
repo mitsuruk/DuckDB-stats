@@ -14,7 +14,7 @@ DuckDB に **259 個の統計関数** を追加するロード可能な拡張機
 
 DuckDB-stats は、SQL から直接呼び出せる 259 個の統計関数を提供する DuckDB のロード可能な拡張機能です。SQLite3 拡張 [sqlite3-stats](https://github.com/mitsuruk/sqlite3-stats) を DuckDB に移植したもので、関数名・引数・結果を引き継いでいます。sqlite3-stats と同じく [statcpp](https://github.com/mitsuruk/statcpp)（390 個の関数を持つ C++17 ヘッダーオンリー統計ライブラリ）をベースに構築されています。
 
-全 259 関数は 266 件の結合テストおよび 464 件の Google Test 自動テストで検証済みです。
+全 259 関数は 266 件の結合テストおよび 486 件の Google Test 自動テストで検証済みです。
 
 ### 主な特徴
 

@@ -154,7 +154,7 @@ CREATE TABLE t AS SELECT * FROM (VALUES
 |`stat_fillna_median`|`coalesce(x, median(x::DOUBLE) OVER ())`|同じ|—|
 |`stat_fillna_interp`|`fill(x) OVER (ORDER BY id)`|**補間の基準が異なる**. `stat_fillna_interp` は行の位置で補間し, `fill` は ORDER BY のキーの値で補間する. 例: id = 1, 2, 10 で x = 1, NULL, 10 のとき, 前者は 5.5, 後者は 2.0. また末尾の NULL は, `stat_*` では NULL のまま残り, `fill` では外挿で埋まる|statcpp|
 |`stat_label_encode`|`dense_rank() OVER (ORDER BY x) - 1`|**番号の付け方が異なる**. `stat_label_encode` は出現順(3, 1, 4, 5 → 0, 1, 2, 3), `dense_rank` は値の順(1, 3, 4, 5 → 0, 1, 2, 3). NULL は `stat_*` では NULL, `dense_rank` では最後の番号になる|statcpp|
-|`stat_bin_freq(x, n)`|`ntile(n) OVER (ORDER BY x)`|**一致しない**. `stat_bin_freq` は 0 始まりで,同じ値は同じビンに入る. `ntile` は 1 始まりで,同じ値でも行数で機械的に分けるため別のビンになりうる. NULL も `ntile` では番号が付く|statcpp|
+|`stat_bin_freq(x, n)`|`ntile(n) OVER (ORDER BY x)`|**一致しない**. どちらも行数で分けるため,同じ値でも別のビンになりうる. `stat_bin_freq` は 0 始まりで,件数の多いビンを分散して置く(10 個を 4 ビン: 3 2 3 2). `ntile` は 1 始まりで,件数の多いビンを先頭に置く(3 3 2 2). NULL も `ntile` では番号が付く|statcpp|
 |`stat_bin_width(x, n)`|`equi_width_bins(min, max, n, false)` と `histogram`|部分的にしか対応しない. 組み込みは境界の生成と度数の集計だけで,行ごとのビン番号は返さない|—|
 
 #### 度数

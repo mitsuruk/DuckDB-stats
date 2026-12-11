@@ -88,6 +88,9 @@ SELECT stat_tukey_hsd(val, grp, NULL) FROM g;   -- NULL
 - **A parameter of 0 is read as "use the default"** by the functions that have
   one, so `stat_tukey_hsd(val, grp, 0)` also uses `alpha` = 0.05, and a window
   size or lag of 0 or less becomes 1.
+- **An integer parameter given as NaN is read as 0**, and so also means the
+  default: `stat_ema(v, 'nan'::DOUBLE)` uses the default span of 10, and
+  `stat_rolling_mean(v, 'nan'::DOUBLE)` uses a window of 1.
 - **An aggregate reads its parameters from the first row whose value is not
   `NULL`**, and ignores them on later rows. Pass constants, not columns, as
   parameters.
@@ -111,7 +114,13 @@ functions, take their defaults only when they are left out, not when they are
 `NULL`.
 
 Inf and NaN arguments are passed to statcpp as they are:
-`stat_t_cdf('inf'::DOUBLE, 5)` is `1.0`.
+`stat_t_cdf('inf'::DOUBLE, 5)` is `1.0`. Since statcpp 0.8.0:
+
+- **A NaN argument of a distribution function gives `NULL`**, as R gives NaN:
+  `stat_t_cdf('nan'::DOUBLE, 5)` and `stat_uniform_cdf(5, 'nan'::DOUBLE, 1)`
+  are `NULL` (the latter used to be 1).
+- **A NaN confidence level is an SQL error** in `stat_ci_prop_diff()`,
+  `stat_moe_prop()` and `stat_moe_prop_worst()` (they used to return `NULL`).
 
 ---
 

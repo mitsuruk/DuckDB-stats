@@ -78,6 +78,9 @@ SELECT stat_tukey_hsd(val, grp, NULL) FROM g;   -- NULL
   `stat_tukey_hsd(val, grp)` は `alpha` = 0.05 を使う。
 - **既定値を持つ関数は、パラメータの 0 を「既定値を使う」と読む。** `stat_tukey_hsd(val, grp, 0)` も
   `alpha` = 0.05 になり、0 以下の窓幅やラグは 1 になる。
+- **整数のパラメータに NaN を渡すと 0 として読む**ため、これも既定値を使う意味になる。
+  `stat_ema(v, 'nan'::DOUBLE)` は既定のスパン 10 を使い、
+  `stat_rolling_mean(v, 'nan'::DOUBLE)` は窓幅 1 になる。
 - **集約関数は、値が `NULL` でない最初の行からパラメータを読み、以降の行の値は無視する。**
   パラメータには列ではなく定数を渡すこと。
 
@@ -97,6 +100,13 @@ SELECT stat_normal_pdf(0.5);               -- 0.352...(mu = 0、sigma = 1)
 正規分布の関数の `mu` と `sigma` のような省略可能な引数は、省略したときだけ既定値になり、`NULL` のときは既定値にならない。
 
 Inf や NaN の引数はそのまま statcpp に渡される。`stat_t_cdf('inf'::DOUBLE, 5)` は `1.0` になる。
+statcpp 0.8.0 から次のようになった。
+
+- **分布関数の引数が NaN なら `NULL` を返す**(R は NaN を返す)。`stat_t_cdf('nan'::DOUBLE, 5)` と
+  `stat_uniform_cdf(5, 'nan'::DOUBLE, 1)` は `NULL` になる(後者は以前は 1 だった)。
+- **`stat_ci_prop_diff()`、`stat_moe_prop()`、`stat_moe_prop_worst()` の信頼水準が NaN なら
+  SQL のエラーになる**
+  (以前は `NULL` を返していた)。
 
 ---
 
