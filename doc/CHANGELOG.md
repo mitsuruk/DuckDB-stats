@@ -192,3 +192,11 @@ This project follows [Semantic Versioning](https://semver.org/).
   `stat_geometric_rand()` differ from before on every platform. No source change
   was needed in this extension; the existing test
   `RandDrawBelowInt64MaxIsReturned` caught the failure.
+  statcpp 0.8.1 also stops `stat_nbinom_rand()` from never returning under
+  libstdc++: near its limit (`stat_nbinom_rand(1, 1.087e-19)`) the gamma draw
+  that is the Poisson mean exceeded 2^64 with probability 13%, and
+  `std::poisson_distribution` then looped forever. Such a draw now raises
+  "result is too large to represent"; draws for ordinary parameters are
+  unchanged. The test `RandDrawAboveInt64MaxRaisesSqlError` passed on the CI
+  only because an INT64_MAX error came first; it hung when sqlite3-stats was
+  built with g++-16.

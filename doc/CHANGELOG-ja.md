@@ -160,3 +160,9 @@ DuckDB-stats の変更履歴を記録する。
   statcpp 0.8.1 は `log1p(-p)` を使う逆関数法で乱数を作るため、`stat_geometric_rand()` の乱数は
   どのプラットフォームでも以前と変わる。この拡張のソースの変更は不要で、既存のテスト
   `RandDrawBelowInt64MaxIsReturned` が不具合を検出した。
+  statcpp 0.8.1 では、libstdc++ で `stat_nbinom_rand()` が戻らない不具合も直した。
+  上限付近(`stat_nbinom_rand(1, 1.087e-19)`)では、ポアソン分布の平均になるガンマ乱数が
+  確率 13% で 2^64 を超え、`std::poisson_distribution` が無限ループしていた。
+  このような乱数は「result is too large to represent」のエラーになる。通常の引数の乱数は変わらない。
+  テスト `RandDrawAboveInt64MaxRaisesSqlError` が CI で通ったのは、先に INT64_MAX 超過のエラーが
+  出たためで、sqlite3-stats を g++-16 でビルドすると止まった。
