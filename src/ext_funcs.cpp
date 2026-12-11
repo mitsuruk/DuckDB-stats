@@ -3005,7 +3005,7 @@ static void sf_poisson_quantile(ResultSlot& ctx, int /*argc*/, const ArgRow& arg
 }
 static void sf_poisson_rand(ResultSlot& ctx, int /*argc*/, const ArgRow& argv) {
     double lambda = argv.Double(0);
-    result_int64(ctx, static_cast<std::int64_t>(statcpp::poisson_rand(lambda)));
+    result_uint64_checked(ctx, statcpp::poisson_rand(lambda));
 }
 
 static void sf_geometric_pmf(ResultSlot& ctx, int /*argc*/, const ArgRow& argv) {
@@ -3025,7 +3025,7 @@ static void sf_geometric_quantile(ResultSlot& ctx, int /*argc*/, const ArgRow& a
 }
 static void sf_geometric_rand(ResultSlot& ctx, int /*argc*/, const ArgRow& argv) {
     double p = argv.Double(0);
-    result_int64(ctx, static_cast<std::int64_t>(statcpp::geometric_rand(p)));
+    result_uint64_checked(ctx, statcpp::geometric_rand(p));
 }
 
 static void sf_nbinom_pmf(ResultSlot& ctx, int /*argc*/, const ArgRow& argv) {
@@ -3049,7 +3049,7 @@ static void sf_nbinom_quantile(ResultSlot& ctx, int /*argc*/, const ArgRow& argv
 static void sf_nbinom_rand(ResultSlot& ctx, int /*argc*/, const ArgRow& argv) {
     double r = argv.Double(0);
     double p = argv.Double(1);
-    result_int64(ctx, static_cast<std::int64_t>(statcpp::nbinom_rand(r, p)));
+    result_uint64_checked(ctx, statcpp::nbinom_rand(r, p));
 }
 
 static void sf_hypergeom_pmf(ResultSlot& ctx, int /*argc*/, const ArgRow& argv) {

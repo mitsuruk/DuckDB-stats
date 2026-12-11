@@ -706,6 +706,25 @@ TEST_F(ScalarDistributions, PoissonQuantileHugeMeanRaisesSqlError) {
     }
 }
 
+/// @brief Error case: statcpp accepts a mean just below 2^63, but a draw can still exceed INT64_MAX.
+///        Such a draw raises an SQL error instead of turning negative. About half of the Poisson
+///        draws and a third of the negative binomial draws exceed it, so 200 rows always contain one
+TEST_F(ScalarDistributions, RandDrawAboveInt64MaxRaisesSqlError) {
+    for (const char* sql : {
+             "SELECT min(stat_poisson_rand(9.2233720368e18)) FROM range(200)",
+             "SELECT min(stat_nbinom_rand(1, 1.0869565217391304e-19)) FROM range(200)",  // mean 9.2e18
+         }) {
+        std::string msg = query_error(db_, sql);
+        EXPECT_NE(msg.find("too large"), std::string::npos) << sql << " -> actual: " << msg;
+    }
+}
+
+/// @brief Boundary: a large mean whose draws stay below INT64_MAX returns positive integers
+TEST_F(ScalarDistributions, RandDrawBelowInt64MaxIsReturned) {
+    EXPECT_GT(query_int(db_, "SELECT min(stat_poisson_rand(1e18)) FROM range(200)"), 0);
+    EXPECT_GT(query_int(db_, "SELECT min(stat_geometric_rand(2.2e-18)) FROM range(200)"), 0);
+}
+
 /// @brief Boundary: a result just below INT64_MAX is returned as a positive integer
 ///        (the last digits depend on the platform's libm, so compare with a relative tolerance)
 TEST_F(ScalarDistributions, ResultBelowInt64MaxIsReturned) {
