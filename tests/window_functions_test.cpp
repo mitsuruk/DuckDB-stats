@@ -807,13 +807,14 @@ TEST_F(WindowFunctions, FillnaEdgesStayNull) {
 }
 
 /// @brief Inf in a rolling window: a window whose value is Inf (or NaN) is returned as NULL,
-///        as with the aggregates. stat_rolling_mean keeps a running sum, so the window after
-///        the Inf is NULL too (as R's zoo::rollmean); stat_moving_avg sums each window
-///        (as R's stats::filter), so only the windows that contain the Inf are NULL
+///        as with the aggregates. Since statcpp 0.8.0 the rolling sum counts infinite values
+///        instead of summing them, so only the windows that contain the Inf are NULL and the
+///        window after it is finite again (as R's zoo::rollapply with sum);
+///        stat_moving_avg sums each window (as R's stats::filter) and gives the same rows
 TEST_F(WindowFunctions, InfInRollingWindows) {
     exec_sql(db_, "CREATE TABLE infs (id INTEGER PRIMARY KEY, val DOUBLE)");
     exec_sql(db_, "INSERT INTO infs VALUES (1,1),(2,'inf'::DOUBLE),(3,2),(4,3)");
-    expect_rows(window_rows(db_, "stat_rolling_mean(val, 2)", "infs"), {kNull, kNull, kNull, kNull});
+    expect_rows(window_rows(db_, "stat_rolling_mean(val, 2)", "infs"), {kNull, kNull, kNull, 2.5});
     expect_rows(window_rows(db_, "stat_moving_avg(val, 2)", "infs"), {kNull, kNull, kNull, 2.5});
 }
 
