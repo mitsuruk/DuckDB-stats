@@ -182,3 +182,13 @@ This project follows [Semantic Versioning](https://semver.org/).
   existing tests were updated (the rolling window after an `Inf`, and the
   INT64_MAX error now checked with `stat_geometric_quantile()`), 30 new ones
   cover the changes above, and two cover the random draws above INT64_MAX.
+- **statcpp v0.8.1** fixes `stat_geometric_rand()` on Linux. statcpp 0.8.0 drew
+  it with `std::geometric_distribution`, which GCC's standard library (libstdc++)
+  computes from `log(1.0 - p)`; for p below about 1.1e-16 that is 0, so every
+  draw was undefined behaviour. On the x86-64 CI
+  `stat_geometric_rand(2.2e-18)` raised "result is too large for a 64-bit signed
+  integer", and near p = 1e-16 the mean was 10% low. macOS (libc++) was not
+  affected. statcpp 0.8.1 draws by inversion with `log1p(-p)`, so the draws of
+  `stat_geometric_rand()` differ from before on every platform. No source change
+  was needed in this extension; the existing test
+  `RandDrawBelowInt64MaxIsReturned` caught the failure.

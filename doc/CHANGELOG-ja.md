@@ -151,3 +151,12 @@ DuckDB-stats の変更履歴を記録する。
   相対差 3e-9 以下の差(23 行)を除いて同じ出力になる。Google Test は 486 件。
   既存のテスト 2 件を更新し(`Inf` の後のローリング窓、`stat_geometric_quantile()` で確かめる INT64_MAX のエラー)、
   上記の変更を確かめる 30 件と、INT64_MAX を超える乱数を確かめる 2 件を追加した。
+- **statcpp v0.8.1** で、Linux での `stat_geometric_rand()` を修正した。statcpp 0.8.0 は
+  `std::geometric_distribution` で乱数を作っており、GCC の標準ライブラリ(libstdc++)はこれを
+  `log(1.0 - p)` から計算する。p が約 1.1e-16 未満だとこれが 0 になり、すべての乱数が未定義動作だった。
+  x86-64 の CI では `stat_geometric_rand(2.2e-18)` が
+  「result is too large for a 64-bit signed integer」のエラーになり、
+  p = 1e-16 付近では平均が 10% 小さかった。macOS (libc++) は影響を受けていなかった。
+  statcpp 0.8.1 は `log1p(-p)` を使う逆関数法で乱数を作るため、`stat_geometric_rand()` の乱数は
+  どのプラットフォームでも以前と変わる。この拡張のソースの変更は不要で、既存のテスト
+  `RandDrawBelowInt64MaxIsReturned` が不具合を検出した。
