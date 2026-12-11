@@ -819,14 +819,15 @@ TEST_F(WindowFunctions, InfInRollingWindows) {
 }
 
 /// @brief Boundary: equal-frequency bins differ in size by at most one. Since statcpp 0.8.0 the
-///        value of rank i goes to bin floor(i * n_bins / n): 9 values in 4 bins give sizes
-///        3 2 2 2 (as R's cut(rank(x, ties.method = "first"), 4)); before, they were 3 3 3 0,
-///        and 10 values in 3 bins were 4 4 2 instead of 4 3 3 (as DuckDB's ntile(3) - 1)
+///        value of rank i (from 0) goes to bin floor(i * n_bins / n): 9 values in 4 bins give sizes
+///        3 2 2 2 (before: 3 3 3 0) and 10 values in 3 bins give 4 3 3 (before: 4 4 2). The larger
+///        bins are spread out, so 10 values in 4 bins give 3 2 3 2, unlike DuckDB's ntile (3 3 2 2)
 TEST_F(WindowFunctions, BinFreqBalancedSizes) {
     exec_sql(db_, "CREATE TABLE b9 (id INTEGER PRIMARY KEY, val DOUBLE)");
     exec_sql(db_, "INSERT INTO b9 SELECT i, i FROM range(1, 10) t(i)");
     expect_rows(window_rows(db_, "stat_bin_freq(val, 4)", "b9"), {0, 0, 0, 1, 1, 2, 2, 3, 3});
     expect_rows(window_rows(db_, "stat_bin_freq(val, 3)", "data"), {0, 0, 0, 0, 1, 1, 1, 2, 2, 2});
+    expect_rows(window_rows(db_, "stat_bin_freq(val, 4)", "data"), {0, 0, 0, 1, 1, 2, 2, 2, 3, 3});
 }
 
 /// @brief A NaN value in the data reaches statcpp; a per-row statistic that needs

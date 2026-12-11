@@ -385,3 +385,27 @@ TEST_F(ScalarTestsHelpers, NullArgumentReturnsNull) {
         EXPECT_TRUE(query_is_null(db_, sql)) << sql;
     }
 }
+
+// =====================================================================
+// Results changed by statcpp 0.6.0 - 0.8.0
+// =====================================================================
+
+/// @brief Edge case: a very small Fisher p-value is computed without underflow to a floor
+///        (R: fisher.test(matrix(c(100, 0, 0, 100), 2)); statcpp 0.5.1 gave 9.35e-11)
+TEST_F(ScalarTestsHelpers, FisherExactTinyPValue) {
+    std::string r = query_text(db_, "SELECT stat_fisher_exact(100, 0, 0, 100)");
+    EXPECT_NEAR(json_double(db_, r, "$.p_value") / 2.2087606931994904e-59, 1.0, 1e-9);
+}
+
+/// @brief Edge case: an F quantile far in the upper tail (R: qf(0.99, 1, 0.1);
+///        statcpp 0.5.1 gave 9.56e14)
+TEST_F(ScalarTestsHelpers, FQuantileFarTail) {
+    EXPECT_NEAR(query_double(db_, "SELECT stat_f_quantile(0.99, 1, 0.1)") / 2.6992253023065165e+38, 1.0, 1e-9);
+}
+
+/// @brief Error case: a NaN confidence level raises an SQL error. DuckDB passes NaN to statcpp
+///        as a value, unlike NULL (statcpp 0.5.1 returned null bounds)
+TEST_F(ScalarTestsHelpers, CiPropDiffNaNConfidenceRaisesError) {
+    std::string msg = query_error(db_, "SELECT stat_ci_prop_diff(10, 20, 5, 20, 'nan'::DOUBLE)");
+    EXPECT_NE(msg.find("confidence is NaN"), std::string::npos) << msg;
+}

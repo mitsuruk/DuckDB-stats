@@ -520,3 +520,16 @@ TEST_F(BasicAggregates, NanDataPropagates) {
     EXPECT_NEAR(query_double(db_, "SELECT stat_median(val) FROM (VALUES (1.0), (NULL), (3.0)) t(val)"), 2.0,
                 1e-12);
 }
+
+// =====================================================================
+// Results changed by statcpp 0.6.0 - 0.8.0
+// =====================================================================
+
+/// @brief Error case: data that are constant up to rounding have zero variance, so the
+///        population skewness raises an SQL error (statcpp 0.5.1 returned -1 for {0.1, 0.1, 0.1})
+TEST_F(BasicAggregates, PopulationSkewnessConstantRaisesError) {
+    exec_sql(db_, "CREATE TABLE c01 (val DOUBLE)");
+    exec_sql(db_, "INSERT INTO c01 VALUES (0.1),(0.1),(0.1)");
+    std::string msg = query_error(db_, "SELECT stat_population_skewness(val) FROM c01");
+    EXPECT_NE(msg.find("zero variance"), std::string::npos) << msg;
+}
