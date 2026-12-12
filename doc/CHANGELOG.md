@@ -36,6 +36,9 @@ This project follows [Semantic Versioning](https://semver.org/).
   because the official duckdb CLI for Linux exports no symbols. The extension loads into the
   official CLI v1.5.6 on Ubuntu 24.04.
 - `tests/sample/`: a 100-row sample database and seven queries that can be run as they are.
+- **Documentation site**: the `Deploy Docs` workflow builds `doc/` with MkDocs
+  (`mkdocs build --strict`) on every push to `main` and publishes it to
+  <https://mitsuruk.github.io/DuckDB-stats/>. It can also be started by hand.
 
 ### Changed (compared with sqlite3-stats)
 

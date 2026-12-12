@@ -3,6 +3,7 @@
 A loadable extension that adds **259 statistical functions** to DuckDB.
 
 [![CI](https://github.com/mitsuruk/DuckDB-stats/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mitsuruk/DuckDB-stats/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-online-brightgreen.svg)](https://mitsuruk.github.io/DuckDB-stats/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://isocpp.org/)
 [![DuckDB](https://img.shields.io/badge/DuckDB-v1.5.6-yellow.svg)](https://duckdb.org/)

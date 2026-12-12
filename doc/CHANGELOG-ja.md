@@ -29,6 +29,8 @@ DuckDB-stats の変更履歴を記録する。
 - Linux では、DuckDB 自身の Linux 用拡張と同じく、DuckDB を拡張に静的リンクする。
   Linux の公式 duckdb CLI はシンボルを公開しないため。Ubuntu 24.04 の公式 CLI v1.5.6 にロードできる。
 - `tests/sample/`: そのまま実行できる 100 件のサンプルデータベースと 7 つのクエリ。
+- **ドキュメントサイト**: `Deploy Docs` ワークフローが `main` への push のたびに `doc/` を MkDocs
+  (`mkdocs build --strict`)でビルドし、<https://mitsuruk.github.io/DuckDB-stats/> に公開する。手動でも起動できる。
 
 ### 変更(sqlite3-stats との違い)
 
