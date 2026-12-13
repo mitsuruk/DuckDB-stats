@@ -168,3 +168,12 @@ DuckDB-stats の変更履歴を記録する。
   このような乱数は「result is too large to represent」のエラーになる。通常の引数の乱数は変わらない。
   テスト `RandDrawAboveInt64MaxRaisesSqlError` が CI で通ったのは、先に INT64_MAX 超過のエラーが
   出たためで、sqlite3-stats を g++-16 でビルドすると止まった。
+
+### ドキュメント
+
+- **動作確認環境**(`README.md` / `README-ja.md`): macOS と Ubuntu の項目に、コンパイラのバージョンを
+  完全な形で記載した。Apple clang 21.0.0 (clang-2100.4.1.1) と Ubuntu 24.04 の g++-13 13.3.0
+  (以前は GCC 13.2 / 13.3)。
+- **謝辞**(`README.md` / `README-ja.md`): AI 利用の記述を書き直した。
+  Claude Code for VS Code Opus 5.5 Medium と OpenAI ChatGPT 6.2 Sol を挙げ、その用途を列挙する。
+  以前の Claude Code for VS Code の項目を置き換え、statcpp の項目は残した。

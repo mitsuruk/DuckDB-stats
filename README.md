@@ -317,9 +317,10 @@ DuckDB versions tested on macOS (2026-12-11):
   the extension with `LOAD` and running the sample queries and the
   documentation examples
 
-- macOS (Apple Silicon) + Apple Clang 21.0.0, DuckDB v1.5.6 built from source
+- macOS + Apple clang version 21.0.0 (clang-2100.4.1.1), DuckDB v1.5.6 built
+  from source
 - The extension also loads into the official duckdb CLI v1.5.6 release for macOS
-- Ubuntu 24.04 (arm64, Parallels VM and Docker) + GCC 13.2 / 13.3, DuckDB v1.5.6 built from source; the extension loads into the official
+- Ubuntu 24.04 g++-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, DuckDB v1.5.6 built from source; the extension loads into the official
   duckdb CLI v1.5.6 release for Linux
 - CI (GitHub Actions): every push and pull request to `main` builds and tests on `macos-latest` (arm64) and
   `ubuntu-24.04` (x86_64), and loads the extension into the official duckdb CLI v1.5.6
@@ -338,10 +339,26 @@ This project is released under the MIT License.
 
 ## Acknowledgments
 
-This project was developed with the help of the following tools and AI assistants:
+This project was developed with the help of the following tools:
 
 - **[statcpp](https://github.com/mitsuruk/statcpp)** — C++17 header-only statistics library (390 functions)
-- **Claude Code for VS Code** — Suggested corrections to the English grammar and wording in the documentation, the code comments, and the English names of variables, and created the data for the SQL tests.
+
+English is not my native language, so I used AI tools for the following
+purposes.
+
+- **Claude Code for VS Code Opus 5.5 Medium**
+- **OpenAI ChatGPT 6.2 Sol**
+
+Uses:
+
+- Proofreading long English text (documentation and comments), and checking
+  the English version for passages missed in translation from the Japanese
+  version
+- Suggesting candidate names for functions and variables
+- Creating templates for the Google Test code. Tests for edge cases and
+  similar cases were added by hand
+- Listing the refactoring items for the sample code that followed API
+  specification changes
 
 ---
 

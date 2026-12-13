@@ -313,9 +313,9 @@ macOS でテストした DuckDB のバージョン（2026-12-11）:
 - **公式配布の duckdb CLI v1.5.6**（`v1.5.6 (Variegata) 069cc9f9b5`）: `LOAD` で拡張を読み込み、
   サンプルクエリとドキュメントの例を実行
 
-- macOS (Apple Silicon) + Apple Clang 21.0.0、ソースからビルドした DuckDB v1.5.6
+- macOS + Apple clang version 21.0.0 (clang-2100.4.1.1)、ソースからビルドした DuckDB v1.5.6
 - 公式配布の duckdb CLI v1.5.6（macOS）へのロードも確認済み
-- Ubuntu 24.04 (arm64、Parallels の VM と Docker) + GCC 13.2 / 13.3、ソースからビルドした DuckDB v1.5.6。公式配布の duckdb CLI v1.5.6（Linux）へのロードも確認済み
+- Ubuntu 24.04 g++-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0、ソースからビルドした DuckDB v1.5.6。公式配布の duckdb CLI v1.5.6（Linux）へのロードも確認済み
 - CI(GitHub Actions): `main` への push と PR のたびに、`macos-latest`(arm64)と `ubuntu-24.04`(x86_64)で
   ビルドとテストを行い、公式の duckdb CLI v1.5.6 への拡張のロードを確認する
 - Windows (MSVC) は対象外
@@ -333,10 +333,21 @@ macOS でテストした DuckDB のバージョン（2026-12-11）:
 
 ## 謝辞
 
-このプロジェクトの開発には以下のツールと AI アシスタントを活用しています:
+このプロジェクトの開発には以下のツールを活用しています:
 
 - **[statcpp](https://github.com/mitsuruk/statcpp)** — C++17 ヘッダーオンリー統計ライブラリ（390 関数）
-- **Claude Code for VS Code** — ドキュメントの英文法,表現の誤り,コード内のコメント,変数名の英語名の訂正案,SQL テスト用のデータを作成しています
+
+英語を母語としないため, 次の用途で AI ツールを使いました.
+
+- **Claude Code for VS Code Opus 5.5 Medium**
+- **OpenAI ChatGPT 6.2 Sol**
+
+用途:
+
+- 長い英文 (ドキュメントやコメント) の添削と, 日本語版から英語版への訳し漏れのチェック
+- 適切な関数名, 変数名の候補の提案
+- Google Test のテストコードのテンプレート作成. エッジケースなどのテストは手で追加しています
+- API仕様変更に伴うサンプルコードのリファクタリング項目のリストアップ
 
 ---
 

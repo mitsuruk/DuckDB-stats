@@ -203,3 +203,13 @@ This project follows [Semantic Versioning](https://semver.org/).
   unchanged. The test `RandDrawAboveInt64MaxRaisesSqlError` passed on the CI
   only because an INT64_MAX error came first; it hung when sqlite3-stats was
   built with g++-16.
+
+### Documentation
+
+- **Tested environments** (`README.md` / `README-ja.md`): The macOS and Ubuntu
+  entries now give the full compiler versions, Apple clang 21.0.0
+  (clang-2100.4.1.1) and Ubuntu 24.04 g++-13 13.3.0 (previously GCC 13.2 / 13.3).
+- **Acknowledgments** (`README.md` / `README-ja.md`): Rewrote the description of
+  AI use. It now names Claude Code for VS Code Opus 5.5 Medium and OpenAI
+  ChatGPT 6.2 Sol and lists what they were used for, replacing the Claude Code
+  for VS Code entry. The statcpp entry is kept.
