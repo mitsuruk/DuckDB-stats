@@ -88,14 +88,14 @@ ctest --test-dir build --output-on-failure
 
 | Test File | Functions | Tests |
 |---|---|---|
-| basic_aggregates_test.cpp | 24 | 63 |
-| parameterized_aggregates_test.cpp | 20 | 53 |
-| two_column_aggregates_test.cpp | 27 | 58 |
-| window_functions_test.cpp | 26 | 61 |
-| complex_aggregates_test.cpp | 41 | 80 |
-| scalar_tests_helpers_test.cpp | 38 | 43 |
-| scalar_distributions_test.cpp | 83 | 93 |
-| **Total** | **259** | **451** |
+| basic_aggregates_test.cpp | 24 | 64 |
+| parameterized_aggregates_test.cpp | 20 | 58 |
+| two_column_aggregates_test.cpp | 27 | 67 |
+| window_functions_test.cpp | 26 | 62 |
+| complex_aggregates_test.cpp | 41 | 83 |
+| scalar_tests_helpers_test.cpp | 38 | 47 |
+| scalar_distributions_test.cpp | 83 | 105 |
+| **Total** | **259** | **486** |
 
 ### Loading the Extension
 
@@ -255,13 +255,13 @@ DuckDB-stats/
 ├── tests/
 │   ├── test_helpers.hpp                   # Google Test fixture and helpers
 │   ├── sample/                            # Sample database and queries (100 students)
-│   ├── basic_aggregates_test.cpp          # 24 functions, 63 tests
-│   ├── parameterized_aggregates_test.cpp  # 20 functions, 53 tests
-│   ├── two_column_aggregates_test.cpp     # 27 functions, 58 tests
-│   ├── window_functions_test.cpp          # 26 functions, 61 tests
-│   ├── complex_aggregates_test.cpp        # 41 functions, 80 tests
-│   ├── scalar_tests_helpers_test.cpp      # 38 functions, 43 tests
-│   └── scalar_distributions_test.cpp      # 83 functions, 93 tests
+│   ├── basic_aggregates_test.cpp          # 24 functions, 64 tests
+│   ├── parameterized_aggregates_test.cpp  # 20 functions, 58 tests
+│   ├── two_column_aggregates_test.cpp     # 27 functions, 67 tests
+│   ├── window_functions_test.cpp          # 26 functions, 62 tests
+│   ├── complex_aggregates_test.cpp        # 41 functions, 83 tests
+│   ├── scalar_tests_helpers_test.cpp      # 38 functions, 47 tests
+│   └── scalar_distributions_test.cpp      # 83 functions, 105 tests
 ├── src/
 │   ├── ext_funcs.cpp                      # Extension: 259 SQL functions
 │   └── main.cpp                           # Integration test runner (266 tests)

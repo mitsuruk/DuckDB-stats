@@ -77,7 +77,7 @@ DuckDB-stats/
 ├── src/
 │   ├── ext_funcs.cpp              # The extension: 259 SQL functions
 │   └── main.cpp                   # Integration runner (266 demos)
-├── tests/                         # Google Test suites (451 tests)
+├── tests/                         # Google Test suites (486 tests)
 ├── cmake/
 │   ├── DuckDB_C_CPP.cmake         # Downloads and builds DuckDB from source
 │   ├── statcpp.cmake              # Downloads statcpp (header-only)

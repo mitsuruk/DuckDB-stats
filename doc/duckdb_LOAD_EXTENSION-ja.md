@@ -76,7 +76,7 @@ DuckDB-stats/
 ├── src/
 │   ├── ext_funcs.cpp              # 拡張本体: 259 個の SQL 関数
 │   └── main.cpp                   # 結合テストランナー(266 件)
-├── tests/                         # Google Test スイート(451 件)
+├── tests/                         # Google Test スイート(486 件)
 ├── cmake/
 │   ├── DuckDB_C_CPP.cmake         # DuckDB をソースから取得・ビルド
 │   ├── statcpp.cmake              # statcpp を取得(ヘッダーオンリー)

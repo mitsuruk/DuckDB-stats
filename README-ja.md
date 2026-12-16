@@ -88,14 +88,14 @@ ctest --test-dir build --output-on-failure
 
 | テストファイル | 関数数 | テスト数 |
 |---|---|---|
-| basic_aggregates_test.cpp | 24 | 63 |
-| parameterized_aggregates_test.cpp | 20 | 53 |
-| two_column_aggregates_test.cpp | 27 | 58 |
-| window_functions_test.cpp | 26 | 61 |
-| complex_aggregates_test.cpp | 41 | 80 |
-| scalar_tests_helpers_test.cpp | 38 | 43 |
-| scalar_distributions_test.cpp | 83 | 93 |
-| **合計** | **259** | **451** |
+| basic_aggregates_test.cpp | 24 | 64 |
+| parameterized_aggregates_test.cpp | 20 | 58 |
+| two_column_aggregates_test.cpp | 27 | 67 |
+| window_functions_test.cpp | 26 | 62 |
+| complex_aggregates_test.cpp | 41 | 83 |
+| scalar_tests_helpers_test.cpp | 38 | 47 |
+| scalar_distributions_test.cpp | 83 | 105 |
+| **合計** | **259** | **486** |
 
 ### 拡張機能のロード
 
@@ -254,13 +254,13 @@ DuckDB-stats/
 ├── tests/
 │   ├── test_helpers.hpp                   # Google Test フィクスチャ・ヘルパー
 │   ├── sample/                            # サンプルデータベースとクエリ(生徒 100 人)
-│   ├── basic_aggregates_test.cpp          # 24 関数, 63 テスト
-│   ├── parameterized_aggregates_test.cpp  # 20 関数, 53 テスト
-│   ├── two_column_aggregates_test.cpp     # 27 関数, 58 テスト
-│   ├── window_functions_test.cpp          # 26 関数, 61 テスト
-│   ├── complex_aggregates_test.cpp        # 41 関数, 80 テスト
-│   ├── scalar_tests_helpers_test.cpp      # 38 関数, 43 テスト
-│   └── scalar_distributions_test.cpp      # 83 関数, 93 テスト
+│   ├── basic_aggregates_test.cpp          # 24 関数, 64 テスト
+│   ├── parameterized_aggregates_test.cpp  # 20 関数, 58 テスト
+│   ├── two_column_aggregates_test.cpp     # 27 関数, 67 テスト
+│   ├── window_functions_test.cpp          # 26 関数, 62 テスト
+│   ├── complex_aggregates_test.cpp        # 41 関数, 83 テスト
+│   ├── scalar_tests_helpers_test.cpp      # 38 関数, 47 テスト
+│   └── scalar_distributions_test.cpp      # 83 関数, 105 テスト
 ├── src/
 │   ├── ext_funcs.cpp                      # 拡張機能: 259 個の SQL 関数
 │   └── main.cpp                           # 結合テストランナー（266 テスト）
